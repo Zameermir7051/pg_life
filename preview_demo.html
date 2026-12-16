@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PG Life | Interactive Local Preview</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+  <div id="preview-root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const SAMPLE_PROPERTIES = [
+      {
+        id: 1, name: "North Campus Scholars Residency", city: "Delhi",
+        address: "42 Kamla Nagar, Near North Campus, New Delhi",
+        description: "Well-ventilated student PG located a 5-minute walk from Delhi University North Campus with 3-time vegetarian meals, biometric entry, and quiet study lounges.",
+        price: 9500, gender: "male", rating: 4.6, rating_clean: 4.7, rating_food: 4.4, rating_safety: 4.8,
+        interested_count: 14,
+        image_url: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+        amenities: ["High-Speed Wi-Fi", "Air Conditioning", "Home-Style Meals", "24x7 CCTV Security", "Power Backup", "Study Desk & Chair"]
+      },
+      {
+        id: 2, name: "Saket Blossom Girls PG", city: "Delhi",
+        address: "B-18 Saket, Near Malviya Nagar Metro, New Delhi",
+        description: "Safe, modern women-only PG accommodation just 300m from the metro station with 24x7 female warden, CCTV, fiber Wi-Fi, and homestyle meals.",
+        price: 11500, gender: "female", rating: 4.8, rating_clean: 4.9, rating_food: 4.6, rating_safety: 4.9,
+        interested_count: 21,
+        image_url: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
+        amenities: ["High-Speed Wi-Fi", "Air Conditioning", "Lift / Elevator", "24x7 CCTV Security", "Daily Housekeeping", "Hot Water Geyser"]
+      },
+      {
+        id: 4, name: "Andheri West Student Hub", city: "Mumbai",
+        address: "102 Veera Desai Road, Andheri West, Mumbai",
+        description: "Contemporary twin-sharing PG close to NMIMS and Andheri metro. AC rooms with wardrobes, study desks, laundry service, and dual-band Wi-Fi.",
+        price: 14500, gender: "unisex", rating: 4.7, rating_clean: 4.8, rating_food: 4.4, rating_safety: 4.8,
+        interested_count: 19,
+        image_url: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+        amenities: ["High-Speed Wi-Fi", "Air Conditioning", "Washing Machine", "Lift / Elevator", "Power Backup"]
+      },
+      {
+        id: 7, name: "Koramangala TechNest Co-Living", city: "Bengaluru",
+        address: "5th Block, 80 Feet Road, Koramangala, Bengaluru",
+        description: "Vibrant student and intern co-living space in Koramangala with 200 Mbps Wi-Fi, ergonomic desks, rooftop lounge, and biometric access.",
+        price: 11000, gender: "unisex", rating: 4.7, rating_clean: 4.8, rating_food: 4.5, rating_safety: 4.8,
+        interested_count: 27,
+        image_url: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80",
+        amenities: ["High-Speed Wi-Fi", "Air Conditioning", "Two-Wheeler Parking", "Washing Machine", "Study Desk & Chair"]
+      },
+      {
+        id: 10, name: "Madhapur CyberStay PG", city: "Hyderabad",
+        address: "Ayyappa Society Main Road, Madhapur, Hyderabad",
+        description: "Modern PG near HITEC City and internship hubs with fast Wi-Fi, lift access, 3 meals daily, covered parking, and housekeeping.",
+        price: 8500, gender: "unisex", rating: 4.5, rating_clean: 4.5, rating_food: 4.6, rating_safety: 4.5,
+        interested_count: 12,
+        image_url: "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=80",
+        amenities: ["High-Speed Wi-Fi", "Home-Style Meals", "Two-Wheeler Parking", "RO Drinking Water", "Daily Housekeeping"]
+      },
+      {
+        id: 12, name: "Kothrud Scholar Girls Residency", city: "Pune",
+        address: "Paud Road, Near MIT-WPU, Kothrud, Pune",
+        description: "Well-maintained girls PG minutes from MIT-WPU with Wi-Fi, CCTV, washing machines, RO water, and nutritious daily meals.",
+        price: 9000, gender: "female", rating: 4.6, rating_clean: 4.7, rating_food: 4.5, rating_safety: 4.8,
+        interested_count: 16,
+        image_url: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+        amenities: ["High-Speed Wi-Fi", "Home-Style Meals", "24x7 CCTV Security", "Washing Machine", "Hot Water Geyser"]
+      }
+    ];
+
+    function PreviewApp() {
+      const [city, setCity] = useState("");
+      const [gender, setGender] = useState("");
+      const [maxPrice, setMaxPrice] = useState(18000);
+      const [shortlisted, setShortlisted] = useState([1, 7]);
+      const [selectedProp, setSelectedProp] = useState(null);
+      const [toast, setToast] = useState("");
+
+      const filtered = SAMPLE_PROPERTIES.filter((p) => {
+        if (city && p.city !== city) return false;
+        if (gender && p.gender !== gender) return false;
+        if (p.price > maxPrice) return false;
+        return true;
+      });
+
+      const toggleShortlist = (id) => {
+        const exists = shortlisted.includes(id);
+        setShortlisted(exists ? shortlisted.filter((x) => x !== id) : [...shortlisted, id]);
+        setToast(exists ? "Removed from shortlist (AJAX simulated)" : "Marked as interested & added to shortlist!");
+        setTimeout(() => setToast(""), 2500);
+      };
+
+      return (
+        <div>
+          <nav className="navbar navbar-light bg-white shadow-sm sticky-top">
+            <div className="container">
+              <a className="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="#" onClick={() => setSelectedProp(null)}>
+                <span className="brand-badge"><i className="bi bi-houses-fill"></i></span>
+                <span>PG<span className="text-dark">Life</span></span>
+              </a>
+              <span className="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+                <i className="bi bi-heart-fill text-danger me-1"></i>
+                Shortlisted: {shortlisted.length}
+              </span>
+            </div>
+          </nav>
+
+          {toast && (
+            <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 1090 }}>
+              <div className="alert alert-success shadow mb-0 py-2 px-3 small fw-semibold">{toast}</div>
+            </div>
+          )}
+
+          <div className="container py-4">
+            {selectedProp ? (
+              <div>
+                <button className="btn btn-outline-secondary btn-sm mb-3" onClick={() => setSelectedProp(null)}>
+                  <i className="bi bi-arrow-left me-1"></i>Back to Listings
+                </button>
+                <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
+                  <img src={selectedProp.image_url} className="detail-hero-img w-100" alt={selectedProp.name} />
+                  <div className="card-body p-4">
+                    <div className="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                      <div>
+                        <span className={`badge gender-badge gender-${selectedProp.gender} text-capitalize mb-2`}>{selectedProp.gender} PG</span>
+                        <h2 className="fw-bold mb-1">{selectedProp.name}</h2>
+                        <p className="text-muted"><i className="bi bi-geo-alt-fill text-primary me-1"></i>{selectedProp.address}</p>
+                      </div>
+                      <div className="text-end">
+                        <div className="fs-3 fw-bold">₹{selectedProp.price.toLocaleString("en-IN")}<span className="fs-6 text-muted fw-normal">/mo</span></div>
+                        <button
+                          className={`btn mt-2 ${shortlisted.includes(selectedProp.id) ? "btn-danger" : "btn-outline-danger"}`}
+                          onClick={() => toggleShortlist(selectedProp.id)}
+                        >
+                          <i className={`bi ${shortlisted.includes(selectedProp.id) ? "bi-heart-fill" : "bi-heart"} me-1`}></i>
+                          {shortlisted.includes(selectedProp.id) ? "Shortlisted" : "Mark as Interested"}
+                        </button>
+                      </div>
+                    </div>
+                    <hr />
+                    <p className="text-secondary">{selectedProp.description}</p>
+                    <h5 className="fw-bold mt-4 mb-2">Amenities</h5>
+                    <div className="d-flex flex-wrap gap-2">
+                      {selectedProp.amenities.map((a) => (
+                        <span key={a} className="badge bg-light text-dark border px-3 py-2 fw-normal">
+                          <i className="bi bi-check-circle-fill text-primary me-1"></i>{a}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                  <div className="row g-3 align-items-end">
+                    <div className="col-md-4">
+                      <label className="form-label small fw-semibold">City</label>
+                      <select className="form-select" value={city} onChange={(e) => setCity(e.target.value)}>
+                        <option value="">All Cities</option>
+                        {["Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Pune"].map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label small fw-semibold">Gender</label>
+                      <select className="form-select" value={gender} onChange={(e) => setGender(e.target.value)}>
+                        <option value="">Any Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="unisex">Unisex</option>
+                      </select>
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label small fw-semibold d-flex justify-content-between">
+                        <span>Max Budget</span>
+                        <span className="text-primary">₹{Number(maxPrice).toLocaleString("en-IN")}/mo</span>
+                      </label>
+                      <input type="range" className="form-range" min="7000" max="18000" step="500" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="row g-4">
+                  {filtered.map((p) => {
+                    const isSaved = shortlisted.includes(p.id);
+                    return (
+                      <div key={p.id} className="col-md-6 col-lg-4">
+                        <div className="card property-card h-100 border-0 shadow-sm overflow-hidden">
+                          <div className="position-relative">
+                            <img src={p.image_url} className="card-img-top property-img" alt={p.name} />
+                            <span className={`badge gender-badge gender-${p.gender} position-absolute top-0 start-0 m-3 text-capitalize`}>{p.gender}</span>
+                            <button className="interest-pill-btn position-absolute top-0 end-0 m-3" onClick={() => toggleShortlist(p.id)}>
+                              <i className={`bi ${isSaved ? "bi-heart-fill text-danger" : "bi-heart text-dark"} fs-5`}></i>
+                            </button>
+                          </div>
+                          <div className="card-body d-flex flex-column">
+                            <div className="small text-primary fw-semibold mb-1">{p.city} &middot; ★ {p.rating}</div>
+                            <h5 className="fw-bold mb-1">{p.name}</h5>
+                            <p className="text-muted small mb-3 flex-grow-1">{p.address}</p>
+                            <div className="d-flex justify-content-between align-items-center pt-3 border-top">
+                              <span className="fs-5 fw-bold">₹{p.price.toLocaleString("en-IN")}<span className="small text-muted fw-normal">/mo</span></span>
+                              <button className="btn btn-primary btn-sm px-3" onClick={() => setSelectedProp(p)}>View Details</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("preview-root")).render(<PreviewApp />);
+  </script>
+</body>
+</html>
