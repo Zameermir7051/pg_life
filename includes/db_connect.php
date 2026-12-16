@@ -26,11 +26,11 @@ if (file_exists($envPath)) {
     }
 }
 
-$dbHost = 'sql110.infinityfree.com';
-$dbPort = '3306';
-$dbName = 'if0_43712133_pg_life';
-$dbUser = 'if0_43712133';
-$dbPass = 'Mirzameer7051';
+$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
+$dbPort = getenv('DB_PORT') ?: '3306';
+$dbName = getenv('DB_NAME') ?: 'pg_life';
+$dbUser = getenv('DB_USER') ?: 'root';
+$dbPass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
 
 try {
     $dsn = "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4";
