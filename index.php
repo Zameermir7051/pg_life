@@ -17,13 +17,28 @@ $cityCounts = $pdo->query("
     SELECT city, COUNT(*) AS total FROM properties GROUP BY city
 ")->fetchAll(PDO::FETCH_KEY_PAIR);
 
-$cities = [
-    ['name' => 'Delhi',     'subtitle' => 'North Campus, Saket, Laxmi Nagar', 'icon' => 'bi-bank'],
-    ['name' => 'Mumbai',    'subtitle' => 'Andheri, Powai, Vile Parle',       'icon' => 'bi-water'],
-    ['name' => 'Bengaluru', 'subtitle' => 'Koramangala, BTM, Indiranagar',    'icon' => 'bi-cpu'],
-    ['name' => 'Hyderabad', 'subtitle' => 'Madhapur, Gachibowli',             'icon' => 'bi-gem'],
-    ['name' => 'Pune',      'subtitle' => 'Kothrud, Near MIT-WPU',            'icon' => 'bi-mortarboard'],
-];
+// Fetch active cities dynamically from `cities` table (with safe fallback)
+$cities = [];
+try {
+    $cities = $pdo->query("
+        SELECT name, subtitle, icon
+        FROM cities
+        WHERE is_active = 1
+        ORDER BY id ASC
+    ")->fetchAll();
+} catch (PDOException $e) {
+    $cities = [];
+}
+
+if (!$cities) {
+    $cities = [
+        ['name' => 'Delhi',     'subtitle' => 'North Campus, Saket, Laxmi Nagar', 'icon' => 'bi-bank'],
+        ['name' => 'Mumbai',    'subtitle' => 'Andheri, Powai, Vile Parle',       'icon' => 'bi-water'],
+        ['name' => 'Bengaluru', 'subtitle' => 'Koramangala, BTM, Indiranagar',    'icon' => 'bi-cpu'],
+        ['name' => 'Hyderabad', 'subtitle' => 'Madhapur, Gachibowli',             'icon' => 'bi-gem'],
+        ['name' => 'Pune',      'subtitle' => 'Kothrud, Near MIT-WPU',            'icon' => 'bi-mortarboard'],
+    ];
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -88,7 +103,7 @@ require_once __DIR__ . '/includes/header.php';
       <?php foreach ($cities as $c): ?>
         <div class="col-6 col-md-4 col-lg">
           <a href="property_list.php?city=<?= urlencode($c['name']) ?>" class="city-card card h-100 text-decoration-none border-0 shadow-sm text-center p-4">
-            <div class="city-icon mx-auto mb-3"><i class="bi <?= $c['icon'] ?>"></i></div>
+            <div class="city-icon mx-auto mb-3"><i class="bi <?= htmlspecialchars($c['icon']) ?>"></i></div>
             <h5 class="fw-bold text-dark mb-1"><?= htmlspecialchars($c['name']) ?></h5>
             <p class="text-muted small mb-2"><?= htmlspecialchars($c['subtitle']) ?></p>
             <span class="badge bg-primary-subtle text-primary rounded-pill">
@@ -119,7 +134,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="col-md-6 col-lg-4">
           <div class="card property-card h-100 border-0 shadow-sm overflow-hidden">
             <div class="position-relative">
-              <img src="<?= htmlspecialchars($prop['image_url']) ?>" class="card-img-top property-img" alt="<?= htmlspecialchars($prop['name']) ?>" />
+              <img src="<?= htmlspecialchars($prop['image_url']) ?>" class="card-img-top property-img" alt="<?= htmlspecialchars($prop['name']) ?>" loading="lazy" />
               <span class="badge gender-badge gender-<?= htmlspecialchars($prop['gender']) ?> position-absolute top-0 start-0 m-3 text-capitalize">
                 <?= htmlspecialchars($prop['gender']) ?>
               </span>

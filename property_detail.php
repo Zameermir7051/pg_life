@@ -228,21 +228,34 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <div class="modal-body">
         <p class="small text-muted">Request a guided tour of <strong><?= htmlspecialchars($property['name']) ?></strong>.</p>
+        <div id="visitAlert" class="alert d-none py-2 small" role="alert"></div>
         <form id="visitForm">
+          <input type="hidden" name="property_id" value="<?= (int)$property['id'] ?>" />
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Your Full Name</label>
+            <input type="text" name="visitor_name" class="form-control" placeholder="e.g. Rohan Kumar" value="<?= htmlspecialchars($_SESSION['user_name'] ?? '') ?>" required />
+          </div>
           <div class="mb-3">
             <label class="form-label small fw-semibold">Preferred Date</label>
-            <input type="date" class="form-control" required min="<?= date('Y-m-d') ?>" />
+            <input type="date" name="visit_date" class="form-control" required min="<?= date('Y-m-d') ?>" />
           </div>
           <div class="mb-3">
             <label class="form-label small fw-semibold">Your Contact Phone</label>
-            <input type="tel" class="form-control" placeholder="10-digit mobile number" required />
+            <input type="tel" name="visitor_phone" class="form-control" placeholder="10-digit mobile number" pattern="[0-9+\-\s]{10,16}" required />
           </div>
-          <button type="submit" class="btn btn-primary w-100 fw-semibold">Confirm Visit Request</button>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Notes (Optional)</label>
+            <input type="text" name="notes" class="form-control" placeholder="e.g. Morning visit around 11 AM" maxlength="255" />
+          </div>
+          <button type="submit" class="btn btn-primary w-100 fw-semibold" id="visitSubmitBtn">
+            <span class="btn-text">Confirm Visit Request</span>
+            <span class="spinner-border spinner-border-sm d-none ms-2" role="status"></span>
+          </button>
         </form>
       </div>
     </div>
   </div>
 </div>
 
-<script src="js/property_detail.js"></script>
+<script src="js/property_detail.js?v=2"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -23,7 +23,6 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- React Component Mount Point -->
 <section class="py-4">
   <div class="container">
     <div
@@ -32,18 +31,18 @@ require_once __DIR__ . '/includes/header.php';
       data-initial-gender="<?= htmlspecialchars($initialGender) ?>"
       data-logged-in="<?= $isLoggedIn ? '1' : '0' ?>"
     >
-      <div class="text-center py-5">
-        <div class="spinner-border text-primary" role="status"></div>
-        <p class="text-muted mt-2">Loading PG listings...</p>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4"><div class="skeleton-card"></div></div>
+        <div class="col-md-6 col-lg-4"><div class="skeleton-card"></div></div>
+        <div class="col-md-6 col-lg-4"><div class="skeleton-card"></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- React 18 & Babel Standalone (Zero-build CDN integration for PHP hosting) -->
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script type="text/babel" src="js/components/PropertyListApp.jsx"></script>
+<!-- Fast React 18 from jsDelivr (No Babel runtime compiler needed!) -->
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="js/components/PropertyListApp.js"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
