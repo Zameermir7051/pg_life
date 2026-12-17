@@ -1,5 +1,18 @@
   </main>
 
+<?php
+$footerCities = [];
+if (isset($pdo)) {
+    try {
+        $footerCities = $pdo->query("SELECT name FROM cities WHERE is_active = 1 ORDER BY id ASC")->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        $footerCities = [];
+    }
+}
+if (!$footerCities) {
+    $footerCities = ['Delhi', 'Mumbai', 'Bengaluru', 'Hyderabad', 'Pune'];
+}
+?>
   <footer class="bg-dark text-light py-4 mt-5">
     <div class="container">
       <div class="row gy-3 align-items-center">
@@ -9,11 +22,9 @@
         </div>
         <div class="col-md-7 text-md-end">
           <div class="d-flex flex-wrap justify-content-md-end gap-3 small">
-            <a href="property_list.php?city=Delhi" class="text-decoration-none text-light-emphasis">PG in Delhi</a>
-            <a href="property_list.php?city=Mumbai" class="text-decoration-none text-light-emphasis">PG in Mumbai</a>
-            <a href="property_list.php?city=Bengaluru" class="text-decoration-none text-light-emphasis">PG in Bengaluru</a>
-            <a href="property_list.php?city=Hyderabad" class="text-decoration-none text-light-emphasis">PG in Hyderabad</a>
-            <a href="property_list.php?city=Pune" class="text-decoration-none text-light-emphasis">PG in Pune</a>
+            <?php foreach ($footerCities as $fc): ?>
+              <a href="property_list.php?city=<?= urlencode($fc) ?>" class="text-decoration-none text-light-emphasis">PG in <?= htmlspecialchars($fc) ?></a>
+            <?php endforeach; ?>
           </div>
           <div class="text-secondary small mt-2">&copy; <?= date('Y') ?> PG Life Student Accommodation Project</div>
         </div>
@@ -26,6 +37,6 @@
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Common AJAX Auth & Toast Utilities -->
-  <script src="js/common.js"></script>
+  <script src="js/common.js?v=4"></script>
 </body>
 </html>
