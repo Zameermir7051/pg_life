@@ -62,7 +62,6 @@ try {
     $stmt->execute(array_merge([$userId], $params));
     $properties = $stmt->fetchAll();
 
-    // Fetch top amenities for each property in one query
     if ($properties) {
         $ids = array_column($properties, 'id');
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
@@ -89,8 +88,16 @@ try {
         unset($prop);
     }
 
-    // Distinct cities for filter dropdown
-    $cities = $pdo->query('SELECT DISTINCT city FROM properties ORDER BY city ASC')->fetchAll(PDO::FETCH_COLUMN);
+    // Merge active cities from `cities` table + distinct cities in `properties`
+    $propCities = $pdo->query('SELECT DISTINCT city FROM properties ORDER BY city ASC')->fetchAll(PDO::FETCH_COLUMN);
+    $tableCities = [];
+    try {
+        $tableCities = $pdo->query('SELECT name FROM cities WHERE is_active = 1 ORDER BY name ASC')->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        $tableCities = [];
+    }
+    $cities = array_values(array_unique(array_merge($tableCities, $propCities)));
+    sort($cities);
 
     echo json_encode([
         'success'    => true,

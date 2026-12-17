@@ -8,16 +8,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$name = trim($_POST['name'] ?? '');
-$email = strtolower(trim($_POST['email'] ?? ''));
-$phone = trim($_POST['phone'] ?? '');
+$name     = trim($_POST['name'] ?? '');
+$email    = strtolower(trim($_POST['email'] ?? ''));
+$phone    = trim($_POST['phone'] ?? '');
 $password = $_POST['password'] ?? '';
-$college = trim($_POST['college_name'] ?? '');
-$gender = $_POST['gender'] ?? null;
+$college  = trim($_POST['college_name'] ?? '');
+$gender   = $_POST['gender'] ?? null;
+$otp      = trim($_POST['otp'] ?? '');
 
-if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6 || strlen($phone) < 10) {
+if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6 || strlen(preg_replace('/\D/', '', $phone)) < 10) {
     http_response_code(422);
     echo json_encode(['success' => false, 'message' => 'Please enter valid name, email, 10-digit phone, and password (6+ chars).']);
+    exit;
+}
+
+if (!preg_match('/^\d{6}$/', $otp)) {
+    http_response_code(422);
+    echo json_encode(['success' => false, 'message' => 'Please enter the 6-digit Email OTP sent to your email.']);
     exit;
 }
 
@@ -34,18 +41,50 @@ try {
         exit;
     }
 
+    // Verify Signup Email OTP
+    $oStmt = $pdo->prepare('
+        SELECT id, otp_hash, attempts
+        FROM email_otps
+        WHERE email = ? AND purpose = "signup" AND used = 0 AND expires_at >= NOW()
+        ORDER BY id DESC LIMIT 1
+    ');
+    $oStmt->execute([$email]);
+    $otpRow = $oStmt->fetch();
+
+    if (!$otpRow) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'OTP is invalid or expired. Click "Send OTP" next to your email first.']);
+        exit;
+    }
+
+    if ((int)$otpRow['attempts'] >= 5) {
+        $pdo->prepare('UPDATE email_otps SET used = 1 WHERE id = ?')->execute([$otpRow['id']]);
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => 'Too many wrong OTP attempts. Please request a new OTP.']);
+        exit;
+    }
+
+    if (!password_verify($otp, $otpRow['otp_hash'])) {
+        $pdo->prepare('UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?')->execute([$otpRow['id']]);
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Incorrect Email OTP. Please check your inbox and try again.']);
+        exit;
+    }
+
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare('INSERT INTO users (name, email, password, phone, college_name, gender) VALUES (?, ?, ?, ?, ?, ?)');
     $stmt->execute([$name, $email, $hash, $phone, $college ?: null, $gender]);
 
     $userId = (int) $pdo->lastInsertId();
+    $pdo->prepare('UPDATE email_otps SET used = 1, user_id = ? WHERE id = ?')->execute([$userId, $otpRow['id']]);
+
     $_SESSION['user_id'] = $userId;
     $_SESSION['user_name'] = $name;
     $_SESSION['user_email'] = $email;
 
     echo json_encode([
         'success' => true,
-        'message' => 'Account created successfully! Welcome to PG Life.',
+        'message' => 'Email verified and account created! Welcome to PG Life.',
         'user' => ['id' => $userId, 'name' => $name, 'email' => $email]
     ]);
 } catch (PDOException $e) {

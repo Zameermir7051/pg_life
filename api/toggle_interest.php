@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/../includes/db_connect.php';
+require_once __DIR__ . '/../includes/notify.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -42,6 +43,23 @@ try {
         $ins->execute([$userId, $propertyId]);
         $isInterested = true;
         $msg = 'Marked as interested & added to shortlist!';
+
+        // Fetch student + property details and notify site owner
+        $uStmt = $pdo->prepare('SELECT name, email, phone FROM users WHERE id = ? LIMIT 1');
+        $uStmt->execute([$userId]);
+        $u = $uStmt->fetch();
+
+        $pStmt = $pdo->prepare('SELECT name, city, price FROM properties WHERE id = ? LIMIT 1');
+        $pStmt->execute([$propertyId]);
+        $p = $pStmt->fetch();
+
+        if ($u && $p) {
+            $alert = "Property: {$p['name']} ({$p['city']})\n"
+                   . "Student: {$u['name']}\n"
+                   . "Phone: {$u['phone']}\n"
+                   . "Email: {$u['email']}";
+            send_owner_notification('New Interested Student', $alert);
+        }
     }
 
     $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM interested_users WHERE property_id = ?');
