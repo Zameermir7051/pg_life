@@ -1,5 +1,5 @@
 /**
- * Property Detail Page: AJAX interest toggle, thumbnail sync, and visit booking.
+ * Property Detail Page: AJAX interest toggle, thumbnail sync, and real visit booking.
  */
 document.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('detailInterestBtn');
@@ -68,14 +68,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Schedule visit demo handler
+  // Real AJAX Schedule Visit handler
   const visitForm = document.getElementById('visitForm');
   if (visitForm) {
-    visitForm.addEventListener('submit', (e) => {
+    visitForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      bootstrap.Modal.getInstance(document.getElementById('visitModal')).hide();
-      visitForm.reset();
-      window.PGLife.showToast('Visit request submitted! The property manager will contact you shortly.', 'success');
+      const alertBox = document.getElementById('visitAlert');
+      const submitBtn = document.getElementById('visitSubmitBtn');
+      const spinner = submitBtn ? submitBtn.querySelector('.spinner-border') : null;
+
+      if (alertBox) alertBox.className = 'alert d-none py-2 small';
+      if (submitBtn) submitBtn.disabled = true;
+      if (spinner) spinner.classList.remove('d-none');
+
+      try {
+        const res = await fetch('api/book_visit.php', {
+          method: 'POST',
+          body: new FormData(visitForm),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          bootstrap.Modal.getInstance(document.getElementById('visitModal')).hide();
+          visitForm.reset();
+          window.PGLife.showToast(data.message, 'success');
+        } else if (alertBox) {
+          alertBox.className = 'alert alert-danger py-2 small';
+          alertBox.textContent = data.message || 'Could not schedule visit.';
+        }
+      } catch (err) {
+        if (alertBox) {
+          alertBox.className = 'alert alert-danger py-2 small';
+          alertBox.textContent = 'Network error. Please try again.';
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (spinner) spinner.classList.add('d-none');
+      }
     });
   }
 });
