@@ -2,8 +2,8 @@
 
 A full-stack Paying Guest (PG) and student accommodation discovery, shortlisting, visit-scheduling, and administration platform built with **HTML5, CSS3, Bootstrap 5, JavaScript (ES6+), AJAX, React 18, PHP 8 (PDO), and MySQL**.
 
-- **Live Website:** [https://mirzameer.site.je](https://mirzameer.site.je)
-- **Repository:** [https://github.com/Zameermir7051/pg_life](https://github.com/Zameermir7051/pg_life)
+- **Live Website:** https://mirzameer.site.je
+- **Repository:** https://github.com/Zameermir7051/pg_life
 
 ---
 
@@ -108,20 +108,3 @@ pg_life/
     ├── add_email_otps.sql     # Incremental migration: email_otps table
     └── update_email_otps_enum.sql # Incremental migration: dual-email OTP purposes
 ```
-
----
-
-## Setup & Deployment
-
-### Local (XAMPP / WAMP / Laragon)
-1. Clone the repository into `htdocs/pg_life`.
-2. Open phpMyAdmin and import `database/pg_life.sql`.
-3. Configure your database credentials in `includes/db_connect.php`.
-4. Configure your OTP email provider in `includes/mailer.php` and owner password / notification channel in `includes/notify.php`.
-5. Visit `http://localhost/pg_life/` (student site) or `http://localhost/pg_life/admin.php` (Admin Control Panel).
-
-### InfinityFree Hosting
-1. Import `database/pg_life.sql` into your InfinityFree MySQL database via phpMyAdmin.
-2. Upload all project files into `htdocs/`.
-3. Enter your InfinityFree MySQL host, database name, username, and password directly in `includes/db_connect.php`.
-4. Set `$ADMIN_LEADS_PASSWORD` and your notification channel in `includes/notify.php`, and configure your HTTPS email bridge in `includes/mailer.php`.
