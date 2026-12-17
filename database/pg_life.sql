@@ -4,6 +4,13 @@
 -- Compatible with MySQL 5.7+ / MySQL 8.0+ / MariaDB 10.4+
 -- Import via phpMyAdmin or CLI: mysql -u root -p < database/pg_life.sql
 -- ============================================================================
+
+CREATE DATABASE IF NOT EXISTS `pg_life`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `pg_life`;
+
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `interested_users`;
 DROP TABLE IF EXISTS `property_amenities`;
@@ -244,3 +251,62 @@ INSERT INTO `interested_users` (`user_id`, `property_id`) VALUES
 (2, 2),
 (2, 6),
 (2, 9);
+
+-- ----------------------------------------------------------------------------
+-- 6. Cities Table (Dynamic Cities managed via Admin Control Panel)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `cities` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(80) NOT NULL,
+  `subtitle` VARCHAR(180) NOT NULL DEFAULT '',
+  `icon` VARCHAR(80) NOT NULL DEFAULT 'bi-buildings',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_cities_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `cities` (`name`, `subtitle`, `icon`, `is_active`) VALUES
+('Delhi',     'North Campus, Saket, Laxmi Nagar', 'bi-bank',        1),
+('Mumbai',    'Andheri, Powai, Vile Parle',       'bi-water',       1),
+('Bengaluru', 'Koramangala, BTM, Indiranagar',    'bi-cpu',         1),
+('Hyderabad', 'Madhapur, Gachibowli',             'bi-gem',         1),
+('Pune',      'Kothrud, Near MIT-WPU',            'bi-mortarboard', 1);
+
+-- ----------------------------------------------------------------------------
+-- 7. Visit Requests Table (Scheduled Property Visits)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `visit_requests` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `property_id` INT UNSIGNED NOT NULL,
+  `user_id` INT UNSIGNED DEFAULT NULL,
+  `visitor_name` VARCHAR(100) NOT NULL,
+  `visitor_phone` VARCHAR(20) NOT NULL,
+  `visit_date` DATE NOT NULL,
+  `notes` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_vr_property` (`property_id`),
+  KEY `idx_vr_date` (`visit_date`),
+  CONSTRAINT `fk_vr_property`
+    FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_vr_user`
+    FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 8. Email OTPs Table (Signup, Password Reset, Password Change, Dual-Email Update)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `email_otps` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `email` VARCHAR(150) NOT NULL,
+  `purpose` ENUM('signup', 'reset', 'change', 'email_old', 'email_new') NOT NULL,
+  `otp_hash` VARCHAR(255) NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `used_at` DATETIME DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_otp_email_purpose` (`email`, `purpose`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
